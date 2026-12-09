@@ -89,7 +89,7 @@ docker run -d \
   --restart unless-stopped \
   -p 8000:8000 \
   -v subreddit-sounds-data:/app/data \
-  ghcr.io/matt-taylor-tech/subreddit-sounds:latest
+  ghcr.io/techbytaylor/subreddit-sounds:latest
 ```
 
 Then open `http://localhost:8000/` and complete the setup wizard. To serve on
@@ -100,7 +100,7 @@ Prefer to build from source? Use one of the two options below.
 ## Quick start (Docker Compose)
 
 ```bash
-git clone https://github.com/matt-taylor-tech/subreddit-sounds.git
+git clone https://github.com/techbytaylor/subreddit-sounds.git
 cd subreddit-sounds
 docker compose up -d --build
 ```
@@ -167,7 +167,7 @@ Two things about Docker catch people out here:
 **Prebuilt image (recommended):** pull the new `:latest` and recreate the container.
 
 ```bash
-docker pull ghcr.io/matt-taylor-tech/subreddit-sounds:latest
+docker pull ghcr.io/techbytaylor/subreddit-sounds:latest
 # rm -f handles a running, stopped, or already-removed container in one step.
 docker rm -f subreddit-sounds
 docker run -d \
@@ -175,7 +175,7 @@ docker run -d \
   --restart unless-stopped \
   -p 8000:8000 \
   -v subreddit-sounds-data:/app/data \
-  ghcr.io/matt-taylor-tech/subreddit-sounds:latest
+  ghcr.io/techbytaylor/subreddit-sounds:latest
 ```
 
 Removing the container does not touch the named volume, so the database and

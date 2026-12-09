@@ -383,7 +383,7 @@
       <span><span class="pill pill-ok">update</span> subreddit-sounds v{{ update_available.version }} is out
         (you have v{{ app_version }}).</span>
       <a href="{{ update_available.url }}" target="_blank" rel="noopener">Release notes ↗</a>
-      <a href="https://github.com/matt-taylor-tech/subreddit-sounds#updating" target="_blank" rel="noopener">How to update ↗</a>
+      <a href="https://github.com/techbytaylor/subreddit-sounds#updating" target="_blank" rel="noopener">How to update ↗</a>
       <form method="post" action="/admin/update/dismiss">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <button type="submit">Dismiss</button>
@@ -393,7 +393,7 @@
     {% endif %}
     {% block content %}{% endblock %}
     <footer class="sitefooter">
-      <a href="https://github.com/matt-taylor-tech/subreddit-sounds/releases" target="_blank" rel="noopener">
+      <a href="https://github.com/techbytaylor/subreddit-sounds/releases" target="_blank" rel="noopener">
         subreddit-sounds v{{ app_version }}</a>
       {% if update_available %}&middot; <a href="{{ update_available.url }}" target="_blank" rel="noopener">v{{ update_available.version }} available</a>{% endif %}
     </footer>

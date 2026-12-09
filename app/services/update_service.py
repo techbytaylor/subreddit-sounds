@@ -84,7 +84,7 @@ def available_update() -> dict | None:
     return {
         "version": latest,
         "url": settings_service.get("update_latest_url", "")
-        or "https://github.com/matt-taylor-tech/subreddit-sounds/releases",
+        or "https://github.com/techbytaylor/subreddit-sounds/releases",
         "dismissed": settings_service.get("update_dismissed_version", "") == latest,
     }
 

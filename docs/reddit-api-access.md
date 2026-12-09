@@ -51,7 +51,7 @@ and choose **Data Access Request**. Then:
 | What benefit/purpose will the bot/app have for Redditors? | See below |
 | Provide a detailed description… | See below |
 | What is missing from Devvit…? | See below |
-| Provide a link to source code… | `https://github.com/matt-taylor-tech/subreddit-sounds` |
+| Provide a link to source code… | `https://github.com/techbytaylor/subreddit-sounds` |
 | What subreddits do you intend to use the bot/app in? | The subreddit(s) your playlist follows, noting it's read-only |
 | If applicable, what username will you be operating this Bot/App under? | Leave blank: the app reads as itself, not as a bot account |
 
@@ -110,7 +110,7 @@ Once approved (or if you already had access), go to
 | name | `subreddit-sounds` |
 | type | **script** (for personal use) |
 | description | Optional |
-| about url | `https://github.com/matt-taylor-tech/subreddit-sounds` |
+| about url | `https://github.com/techbytaylor/subreddit-sounds` |
 | redirect uri | `http://localhost:8000` |
 
 The redirect URI is never used: the app authenticates as itself

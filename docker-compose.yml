@@ -5,7 +5,7 @@ services:
     # pulling the prebuilt image had no effect on a Compose deployment and an
     # "update" silently kept running the old code.
     # Pin a version with `TAG=0.3.0 docker compose up -d`; defaults to latest.
-    image: ghcr.io/matt-taylor-tech/subreddit-sounds:${TAG:-latest}
+    image: ghcr.io/techbytaylor/subreddit-sounds:${TAG:-latest}
     # Kept so `docker compose up -d --build` still builds from this checkout.
     build: .
     ports:

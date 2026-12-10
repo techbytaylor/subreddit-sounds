@@ -180,3 +180,25 @@ def test_run_once_uses_imported_posts_instead_of_fetching(monkeypatch):
         assert added == ["4uLU6hMCjMI75M1A2tKUQC"]
     finally:
         db.close()
+
+
+# --- subreddit links ---
+
+
+def test_listing_url_for_top_includes_timeframe():
+    assert post_import.listing_url("Metal", "top", "week") == "https://www.reddit.com/r/Metal/top/?t=week"
+
+
+def test_listing_url_other_sorts_and_multis():
+    assert post_import.listing_url("a+b", "hot", "week") == "https://www.reddit.com/r/a+b/hot/"
+    assert post_import.listing_url("Metal", "bogus", "month") == "https://www.reddit.com/r/Metal/top/?t=month"
+
+
+def test_playlists_page_links_each_subreddit(client, monkeypatch):
+    db = SessionLocal()
+    db.add(Target(name="T", enabled=True, playlist_id="PL", subreddits="r/Metal, doommetal", cap=25))
+    db.commit()
+    db.close()
+    resp = client.get("/admin/targets")
+    assert 'href="https://www.reddit.com/r/Metal/top/?t=week"' in resp.text
+    assert ">r/doommetal</a>" in resp.text

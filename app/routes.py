@@ -519,12 +519,24 @@ def _render_targets(request: Request, db: Session, import_error: dict | None = N
     targets = targets_service.list_targets(db)
     mgr = getattr(request.app.state, "scheduler_manager", None)
     next_runs = mgr.next_runs() if mgr else {}
+    sort = settings_service.get("reddit_sort", "top")
+    timeframe = settings_service.get("reddit_timeframe", "week")
+    # Each playlist's subreddits as links to the listing a sync reads, so the
+    # bookmarklet import is click, click, paste instead of typing a URL.
+    subreddit_links = {
+        t.id: [
+            (name, post_import.listing_url(name, sort, timeframe))
+            for name in reddit_service.parse_subreddits(t.subreddits or "")
+        ]
+        for t in targets
+    }
     return templates.TemplateResponse(
         request,
         "targets.html",
         {
             "targets": targets,
             "next_runs": next_runs,
+            "subreddit_links": subreddit_links,
             "bookmarklet_href": post_import.bookmarklet_href(),
             # {"target_id", "message", "raw"}: reopens that playlist's Import box
             # with the paste kept, so a bad paste can be fixed rather than redone.

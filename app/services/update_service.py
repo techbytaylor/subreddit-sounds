@@ -18,7 +18,7 @@ from fastapi import Request
 from app.services import settings_service
 from app.version import get_version
 
-RELEASES_URL = "https://api.github.com/repos/matt-taylor-tech/subreddit-sounds/releases/latest"
+RELEASES_URL = "https://api.github.com/repos/techbytaylor/subreddit-sounds/releases/latest"
 CHECK_INTERVAL_SEC = 24 * 60 * 60
 
 

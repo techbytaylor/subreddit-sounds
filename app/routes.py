@@ -21,6 +21,7 @@ from app.services import (
     config_io,
     genre_scan_service,
     playlist_snapshot,
+    post_import,
     reddit_service,
     run_retention,
     settings_service,
@@ -514,13 +515,29 @@ def _reschedule(request: Request) -> None:
         mgr.reschedule()
 
 
-@router.get("/admin/targets")
-def targets_list(request: Request, db: Session = Depends(get_db)):
-    require_auth(request)
+def _render_targets(request: Request, db: Session, import_error: dict | None = None, status_code: int = 200):
     targets = targets_service.list_targets(db)
     mgr = getattr(request.app.state, "scheduler_manager", None)
     next_runs = mgr.next_runs() if mgr else {}
-    return templates.TemplateResponse(request, "targets.html", {"targets": targets, "next_runs": next_runs})
+    return templates.TemplateResponse(
+        request,
+        "targets.html",
+        {
+            "targets": targets,
+            "next_runs": next_runs,
+            "bookmarklet_href": post_import.bookmarklet_href(),
+            # {"target_id", "message", "raw"}: reopens that playlist's Import box
+            # with the paste kept, so a bad paste can be fixed rather than redone.
+            "import_error": import_error,
+        },
+        status_code=status_code,
+    )
+
+
+@router.get("/admin/targets")
+def targets_list(request: Request, db: Session = Depends(get_db)):
+    require_auth(request)
+    return _render_targets(request, db)
 
 
 @router.get("/admin/targets/new")
@@ -705,6 +722,31 @@ def target_run(
     if target is None:
         raise HTTPException(status_code=404, detail="Target not found")
     run_id = request.app.state.sync_service.start_in_background([target_id], trigger_type="manual", dry_run=dry_run)
+    return _runs_redirect(run_id)
+
+
+@router.post("/admin/targets/{target_id}/import")
+def target_import(
+    request: Request,
+    target_id: int,
+    posts_json: str = Form(""),
+    dry_run: bool = Form(False),
+    db: Session = Depends(get_db),
+    _csrf: None = Depends(verify_csrf),
+):
+    """Sync a playlist from posts pasted out of the bookmarklet, not a Reddit fetch."""
+    require_auth(request)
+    target = targets_service.get_target(db, target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Target not found")
+    try:
+        posts = post_import.parse_imported_posts(posts_json)
+    except ValueError as exc:
+        error = {"target_id": target_id, "message": str(exc), "raw": posts_json}
+        return _render_targets(request, db, import_error=error, status_code=400)
+    run_id = request.app.state.sync_service.start_in_background(
+        [target_id], trigger_type="import", dry_run=dry_run, posts=posts
+    )
     return _runs_redirect(run_id)
 
 

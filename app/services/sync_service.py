@@ -266,7 +266,12 @@ class SyncService:
             return lock
 
     def start_in_background(
-        self, target_ids: list[int], trigger_type: str, dry_run: bool = False, wait: float = 5.0
+        self,
+        target_ids: list[int],
+        trigger_type: str,
+        dry_run: bool = False,
+        wait: float = 5.0,
+        posts: list[dict] | None = None,
     ) -> int | None:
         """Sync the given targets in turn on a worker thread.
 
@@ -274,6 +279,7 @@ class SyncService:
         which used to hold the browser request open until a proxy timed it out.
         Returns the first run's id as soon as its row exists (so the caller can
         link to its live log), or None if every target was already running.
+        ``posts`` (imported by hand) replaces the subreddit fetch; see run_once.
         """
         started = Event()
         first: list[int] = []
@@ -289,7 +295,7 @@ class SyncService:
                 for target_id in target_ids:
                     target = targets_service.get_target(db, target_id)
                     if target is not None:
-                        self.run_once(db, target, trigger_type, dry_run=dry_run, on_start=on_start)
+                        self.run_once(db, target, trigger_type, dry_run=dry_run, on_start=on_start, posts=posts)
             finally:
                 db.close()
                 started.set()
@@ -314,7 +320,11 @@ class SyncService:
         trigger_type: str,
         dry_run: bool = False,
         on_start: Callable[[int], None] | None = None,
+        posts: list[dict] | None = None,
     ) -> int | None:
+        """Sync one target. With ``posts`` (pasted from the bookmarklet, in
+        fetch_posts' shape), those are used instead of fetching the target's
+        subreddits; everything after the fetch runs the same."""
         lock = self._lock_for(target.id or 0)
         if not lock.acquire(blocking=False):
             return None
@@ -356,25 +366,28 @@ class SyncService:
             min_duration = min_duration_ms()
 
             # --- Reddit ---
-            label = f"{sort}/{timeframe}" if sort == "top" else sort
-            auth_label = (
-                "Reddit API"
-                if reddit_service.has_credentials()
-                else "public RSS (shut down; add Reddit API credentials)"
-            )
             log(f"[{target.name}] playlist {playlist_id}")
-            log(f"Fetching {len(subreddits)} subreddit(s) [{label}] via {auth_label}: {', '.join(subreddits)}")
             reddit_error: str | None = None
-            try:
-                posts = _fetch_all_posts(subreddits, user_agent, sort, timeframe, log)
-            except RuntimeError as exc:
-                if not target.bandcamp_enabled:
-                    raise
-                # Bandcamp can still feed the playlist, so carry on, but the run
-                # is still reported as failed below so the outage gets noticed.
-                reddit_error = str(exc)
-                posts = []
-            log(f"Fetched {len(posts)} posts total — resolving links...")
+            if posts is not None:
+                log(f"Using {len(posts)} post(s) imported from a Reddit page (subreddit fetch skipped)")
+            else:
+                label = f"{sort}/{timeframe}" if sort == "top" else sort
+                auth_label = (
+                    "Reddit API"
+                    if reddit_service.has_credentials()
+                    else "public RSS (shut down; add Reddit API credentials)"
+                )
+                log(f"Fetching {len(subreddits)} subreddit(s) [{label}] via {auth_label}: {', '.join(subreddits)}")
+                try:
+                    posts = _fetch_all_posts(subreddits, user_agent, sort, timeframe, log)
+                except RuntimeError as exc:
+                    if not target.bandcamp_enabled:
+                        raise
+                    # Bandcamp can still feed the playlist, so carry on, but the run
+                    # is still reported as failed below so the outage gets noticed.
+                    reddit_error = str(exc)
+                    posts = []
+                log(f"Fetched {len(posts)} posts total — resolving links...")
 
             if not spotify_service.is_connected():
                 log("Spotify not connected — visit the dashboard to authorise")

@@ -35,7 +35,7 @@ class _SlowSync(SyncService):
         self.release = threading.Event()
         self.ran: list[int] = []
 
-    def run_once(self, db, target, trigger_type, dry_run=False, on_start=None):
+    def run_once(self, db, target, trigger_type, dry_run=False, on_start=None, posts=None):
         run = Run(trigger_type=trigger_type, dry_run=dry_run, status="running", target_id=target.id)
         db.add(run)
         db.commit()

@@ -10,7 +10,7 @@ sync (link resolution, Bandcamp, reconcile) runs unchanged.
 """
 
 import json
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 # Most posts a single import accepts; a long-scrolled page stays well under it.
 MAX_POSTS = 1000
@@ -56,6 +56,19 @@ if(ok){
   prompt('Subreddit Sounds: copy these '+posts.length+' posts (Ctrl+C), then paste them into the Import box.',json);
 }
 })();"""
+
+
+def listing_url(subreddit: str, sort: str = "top", timeframe: str = "week") -> str:
+    """The subreddit listing a sync would read, for the user to open and import from.
+
+    ``top`` takes the timeframe (``?t=week``); other sorts ignore it. A Reddit
+    ``a+b`` multi is kept as-is, since Reddit shows it as one combined listing.
+    """
+    sort = sort if sort in ("top", "hot", "new", "rising") else "top"
+    url = f"https://www.reddit.com/r/{quote(subreddit, safe='+_')}/{sort}/"
+    if sort == "top" and timeframe:
+        url += "?" + urlencode({"t": timeframe})
+    return url
 
 
 def bookmarklet_href() -> str:

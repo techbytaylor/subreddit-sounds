@@ -12,9 +12,8 @@
     <a class="btn btn-secondary" href="{{ bookmarklet_href }}">Copy Reddit posts</a>
   </p>
   <ol class="muted-small">
-    <li>In your browser, open the subreddit's listing, such as
-      <code>reddit.com/r/NAME/top/?t=week</code> (old.reddit works too). On new Reddit,
-      scroll down first: it only loads more posts as you scroll.</li>
+    <li>Click one of the playlist's subreddit links below to open its listing (old.reddit works
+      too). On new Reddit, scroll down first: it only loads more posts as you scroll.</li>
     <li>Click the <strong>Copy Reddit posts</strong> bookmark. It copies each post's title and link.</li>
     <li>Paste into the playlist's <strong>Import posts</strong> box below, then Preview or Run.</li>
   </ol>
@@ -37,7 +36,9 @@
     {% if next_runs.get(t.id) %}&middot; next {{ next_runs[t.id].strftime("%Y-%m-%d %H:%M") }}
     {% elif not t.enabled %}&middot; paused, no runs scheduled{% endif %}
   </p>
-  <p>Subreddits: {{ t.subreddits }}{% if t.genre_filter %} &middot; genre: {{ t.genre_filter }}{% endif %}</p>
+  <p>Subreddits:
+    {% for name, url in subreddit_links.get(t.id, []) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">r/{{ name }}</a>{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}
+    {% if t.genre_filter %} &middot; genre: {{ t.genre_filter }}{% endif %}</p>
   <div class="actions">
     {# Run now writes to Spotify, so it's the primary action here; everything
        else is supporting, and Delete is marked destructive. #}

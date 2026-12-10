@@ -4,6 +4,25 @@
 <h1>Playlists</h1>
 <p><a class="btn" href="/admin/targets/new">+ Add a playlist</a></p>
 
+{% if targets %}
+<details class="card"{% if import_error %} open{% endif %}>
+  <summary>Import by hand from a Reddit page (when Reddit blocks the app)</summary>
+  <p>
+    Drag this link to your bookmarks bar:
+    <a class="btn btn-secondary" href="{{ bookmarklet_href }}">Copy Reddit posts</a>
+  </p>
+  <ol class="muted-small">
+    <li>In your browser, open the subreddit's listing, such as
+      <code>reddit.com/r/NAME/top/?t=week</code> (old.reddit works too). On new Reddit,
+      scroll down first: it only loads more posts as you scroll.</li>
+    <li>Click the <strong>Copy Reddit posts</strong> bookmark. It copies each post's title and link.</li>
+    <li>Paste into the playlist's <strong>Import posts</strong> box below, then Preview or Run.</li>
+  </ol>
+  <p class="muted-small">An import uses only the pasted posts in place of the playlist's subreddits;
+    the genre filter, Bandcamp tags, block-list and size cap still apply.</p>
+</details>
+{% endif %}
+
 {% for t in targets %}
 <div class="card">
   <h2>
@@ -41,6 +60,21 @@
       <button type="submit" class="btn-danger" aria-label="Delete playlist {{ t.name }}">Delete</button>
     </form>
   </div>
+  {% set import_here = import_error and import_error.target_id == t.id %}
+  <details{% if import_here %} open{% endif %}>
+    <summary>Import posts</summary>
+    <form action="/admin/targets/{{ t.id }}/import" method="post" class="input-block">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label for="posts-{{ t.id }}" class="muted-small">Paste what the Copy Reddit posts bookmark copied:</label>
+      <textarea id="posts-{{ t.id }}" name="posts_json" rows="4" required
+                {% if import_here %}aria-describedby="posts-error-{{ t.id }}"{% endif %}>{% if import_here %}{{ import_error.raw }}{% endif %}</textarea>
+      {% if import_here %}<p id="posts-error-{{ t.id }}" class="error-text" role="alert">{{ import_error.message }}</p>{% endif %}
+      <div class="actions">
+        <button type="submit" name="dry_run" value="true" class="btn-secondary">Preview import</button>
+        <button type="submit" name="dry_run" value="false">Import and update playlist</button>
+      </div>
+    </form>
+  </details>
 </div>
 {% else %}
 <div class="card"><p>No playlists yet. <a href="/admin/targets/new">Add one</a> to start syncing.</p></div>
